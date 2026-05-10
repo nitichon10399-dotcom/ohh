@@ -1,0 +1,2217 @@
+================================================================
+FILE: vercel.json  (วางไว้ที่ root ของ repo)
+================================================================
+{
+  "buildCommand": "pnpm install && pnpm --filter @workspace/m15-class run build:vercel",
+  "outputDirectory": "artifacts/m15-class/dist/public",
+  "framework": null,
+  "functions": {
+    "api/index.ts": {
+      "memory": 512,
+      "maxDuration": 30
+    }
+  },
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.ts" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}
+
+
+================================================================
+FILE: api/index.ts  (สร้างโฟลเดอร์ api/ แล้ววางไฟล์นี้)
+================================================================
+
+import app from "../artifacts/api-server/src/app";
+
+export default app;
+
+
+================================================================
+FILE: artifacts/m15-class/vite.config.vercel.ts
+================================================================
+
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import path from "path";
+
+export default defineConfig({
+  base: "/",
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "src"),
+      "@assets": path.resolve(import.meta.dirname, "src", "assets"),
+    },
+    dedupe: ["react", "react-dom"],
+  },
+  root: path.resolve(import.meta.dirname),
+  build: {
+    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    emptyOutDir: true,
+  },
+});
+
+
+================================================================
+FILE: artifacts/m15-class/src/App.tsx
+================================================================
+
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+import AppLayout from "@/components/layout/app-layout";
+import Dashboard from "@/pages/dashboard";
+import Schedule from "@/pages/schedule";
+import Activities from "@/pages/activities";
+import Homework from "@/pages/homework";
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } }
+});
+
+function Router() {
+  return (
+    <AppLayout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/schedule" component={Schedule} />
+        <Route path="/activities" component={Activities} />
+        <Route path="/homework" component={Homework} />
+        <Route component={NotFound} />
+      </Switch>
+    </AppLayout>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
+
+
+================================================================
+FILE: artifacts/m15-class/src/index.css
+================================================================
+
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --button-outline: rgba(0,0,0, .10);
+  --badge-outline: rgba(0,0,0, .05);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(0,0,0, .03);
+  --elevate-2: rgba(0,0,0, .08);
+
+  /* Navy Blue: 216 61% 26%, Golden Yellow: 47 90% 53% */
+  --background: 210 20% 98%;
+  --foreground: 216 61% 26%;
+  --border: 214 32% 91%;
+  
+  --card: 0 0% 100%;
+  --card-foreground: 216 61% 26%;
+  --card-border: 214 32% 91%;
+  
+  --sidebar: 216 61% 26%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-border: 216 61% 20%;
+  --sidebar-primary: 47 90% 53%;
+  --sidebar-primary-foreground: 216 61% 26%;
+  --sidebar-accent: 216 61% 32%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 47 90% 53%;
+  
+  --popover: 0 0% 100%;
+  --popover-foreground: 216 61% 26%;
+  --popover-border: 214 32% 91%;
+  
+  --primary: 216 61% 26%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 47 90% 53%;
+  --secondary-foreground: 216 61% 26%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 47 90% 53%;
+  --accent-foreground: 216 61% 26%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  
+  --input: 214 32% 91%;
+  --ring: 216 61% 26%;
+  --chart-1: 216 61% 26%;
+  --chart-2: 47 90% 53%;
+  --chart-3: 200 80% 40%;
+  --chart-4: 160 60% 45%;
+  --chart-5: 25 80% 55%;
+
+  --app-font-sans: 'Kanit', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: Menlo, monospace;
+  --radius: 0.75rem;
+
+  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.02);
+  --shadow-xs: 0px 2px 0px 0px rgba(0,0,0,0.04);
+  --shadow-sm: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 1px 2px -1px rgba(0,0,0,0.04);
+  --shadow: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 1px 2px -1px rgba(0,0,0,0.04);
+  --shadow-md: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 2px 4px -1px rgba(0,0,0,0.04);
+  --shadow-lg: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 4px 6px -1px rgba(0,0,0,0.04);
+  --shadow-xl: 0px 2px 0px 0px rgba(0,0,0,0.02), 0px 8px 10px -1px rgba(0,0,0,0.04);
+  --shadow-2xl: 0px 2px 0px 0px rgba(0,0,0,0.02);
+  
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  --sidebar-primary-border: hsl(from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --sidebar-accent-border: hsl(from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --muted-border: hsl(from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+  --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
+}
+
+.dark {
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
+
+  --background: 216 61% 10%;
+  --foreground: 0 0% 98%;
+  --border: 216 61% 20%;
+  
+  --card: 216 61% 14%;
+  --card-foreground: 0 0% 98%;
+  --card-border: 216 61% 20%;
+  
+  --sidebar: 216 61% 12%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 216 61% 20%;
+  --sidebar-primary: 47 90% 53%;
+  --sidebar-primary-foreground: 216 61% 10%;
+  --sidebar-accent: 216 61% 20%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-ring: 47 90% 53%;
+  
+  --popover: 216 61% 14%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 216 61% 20%;
+  
+  --primary: 47 90% 53%;
+  --primary-foreground: 216 61% 10%;
+  --secondary: 216 61% 26%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 216 61% 20%;
+  --muted-foreground: 215 20% 65%;
+  --accent: 47 90% 53%;
+  --accent-foreground: 216 61% 10%;
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 0 0% 98%;
+  
+  --input: 216 61% 20%;
+  --ring: 47 90% 53%;
+  --chart-1: 47 90% 53%;
+  --chart-2: 216 61% 40%;
+  --chart-3: 200 80% 60%;
+  --chart-4: 160 60% 65%;
+  --chart-5: 25 80% 65%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+
+================================================================
+FILE: artifacts/m15-class/src/components/layout/app-layout.tsx
+================================================================
+
+import { Link, useLocation } from "wouter";
+import { 
+  Sidebar, 
+  SidebarContent, 
+  SidebarGroup, 
+  SidebarGroupContent, 
+  SidebarGroupLabel, 
+  SidebarMenu, 
+  SidebarMenuButton, 
+  SidebarMenuItem, 
+  SidebarProvider,
+  SidebarTrigger,
+  SidebarHeader
+} from "@/components/ui/sidebar";
+import { LayoutDashboard, CalendarDays, Flag, BookOpen } from "lucide-react";
+import logoPath from "@assets/DeebukLogo_1778394975412.png";
+
+const navItems = [
+  { title: "หน้าหลัก", url: "/", icon: LayoutDashboard },
+  { title: "ตารางสอน", url: "/schedule", icon: CalendarDays },
+  { title: "กิจกรรม", url: "/activities", icon: Flag },
+  { title: "การบ้าน", url: "/homework", icon: BookOpen },
+];
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-[100dvh] w-full bg-slate-50 dark:bg-slate-950">
+        <Sidebar className="border-r-0">
+          <SidebarHeader className="p-4 flex flex-row items-center gap-3" style={{ background: "#f5c518", borderBottom: "3px solid #e0b010" }}>
+            <img src={logoPath} alt="โลโก้โรงเรียน" className="h-12 w-12 object-contain shrink-0" />
+            <div className="flex flex-col">
+              <span className="font-bold text-xl leading-tight" style={{ color: "#1a3a6b" }}>ม.1/5</span>
+              <span className="text-sm font-semibold" style={{ color: "#1a3a6b99" }}>เว็บไซต์ห้องเรียน</span>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider mt-4 mb-2 text-white/60">เมนูหลัก</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {navItems.map((item) => {
+                    const isActive = location === item.url;
+                    return (
+                      <SidebarMenuItem key={item.title} className="mb-1">
+                        <SidebarMenuButton asChild isActive={isActive} className="rounded-lg transition-all duration-200 ease-in-out py-6" style={isActive ? { background: "#f5c518", color: "#1a3a6b", fontWeight: 700 } : {}}>
+                          <Link href={item.url} className="flex items-center gap-3">
+                            <item.icon className="h-5 w-5" />
+                            <span className="text-base">{item.title}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+        
+        <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+          <header className="h-16 flex items-center px-4 sticky top-0 z-10 shrink-0" style={{ background: "#f5c518", borderBottom: "3px solid #e0b010" }}>
+            <SidebarTrigger className="mr-4 lg:hidden" style={{ color: "#1a3a6b" }} />
+            <div className="font-bold text-lg flex items-center gap-2" style={{ color: "#1a3a6b" }}>
+              <div className="w-2 h-2 rounded-full" style={{ background: "#1a3a6b" }}></div>
+              ห้องเรียน ม.1/5
+            </div>
+          </header>
+          <div className="flex-1 overflow-auto p-4 md:p-6 lg:p-8 animate-in fade-in duration-500">
+            {children}
+          </div>
+        </main>
+      </div>
+    </SidebarProvider>
+  );
+}
+
+================================================================
+FILE: artifacts/m15-class/src/pages/dashboard.tsx
+================================================================
+
+import { useGetSummary, getGetSummaryQueryKey } from "@workspace/api-client-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { BookOpen, Calendar, CheckCircle2, Clock, Flag, AlertCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "wouter";
+
+export default function Dashboard() {
+  const { data: summary, isLoading, isError } = useGetSummary({
+    query: {
+      queryKey: getGetSummaryQueryKey()
+    }
+  });
+
+  const thaiDays = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+  const todayName = thaiDays[new Date().getDay()];
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center h-64 bg-red-50 text-red-600 rounded-xl border border-red-200">
+        <div className="flex flex-col items-center gap-2">
+          <AlertCircle className="h-8 w-8" />
+          <p className="font-medium text-lg">ไม่สามารถโหลดข้อมูลสรุปได้</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8 max-w-6xl mx-auto">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary mb-2">สวัสดีนักเรียน ม.1/5</h1>
+          <p className="text-muted-foreground text-lg">วันนี้วัน{todayName} ขอให้เป็นวันที่ดีในการเรียน!</p>
+        </div>
+      </div>
+
+      {isLoading || !summary ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i} className="overflow-hidden">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 bg-slate-50/50">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-8 w-8 rounded-full" />
+              </CardHeader>
+              <CardContent className="pt-4">
+                <Skeleton className="h-8 w-16 mb-2" />
+                <Skeleton className="h-3 w-32" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card className="border-l-4 border-l-destructive shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">การบ้านที่ต้องส่ง</CardTitle>
+              <div className="bg-destructive/10 p-2 rounded-full text-destructive">
+                <Clock className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-destructive">{summary.pendingHomework}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                จากทั้งหมด {summary.totalHomework} ชิ้น
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-l-4 border-l-secondary shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">กิจกรรมเร็วๆ นี้</CardTitle>
+              <div className="bg-secondary/20 p-2 rounded-full text-primary">
+                <Flag className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-primary">{summary.upcomingActivities}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                กิจกรรมของห้องเรียน
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-l-4 border-l-primary shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">วิชาเรียนวันนี้</CardTitle>
+              <div className="bg-primary/10 p-2 rounded-full text-primary">
+                <BookOpen className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-primary">{summary.todaySubjects}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                รายวิชาในวัน{todayName}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-l-4 border-l-green-500 shadow-sm hover:shadow-md transition-shadow">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">ส่งการบ้านแล้ว</CardTitle>
+              <div className="bg-green-500/10 p-2 rounded-full text-green-600">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-green-600">{summary.doneHomework}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                ทำได้ดีมาก!
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="shadow-sm border-slate-200">
+          <CardHeader className="bg-slate-50/50 border-b border-slate-100">
+            <CardTitle className="flex items-center gap-2 text-primary">
+              <Clock className="w-5 h-5 text-secondary" />
+              วิชาเรียนวันนี้ (วัน{todayName})
+            </CardTitle>
+            <CardDescription>
+              ตรวจสอบตารางเรียนของวันนี้
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-slate-100 rounded-xl bg-slate-50">
+              <Calendar className="w-12 h-12 text-slate-300 mb-4" />
+              <p className="text-slate-600 font-medium mb-2">ดูตารางเรียนทั้งหมดได้ที่หน้าตารางสอน</p>
+              <Link href="/schedule" className="text-sm text-primary hover:text-secondary font-semibold underline underline-offset-4 transition-colors">
+                ไปที่ตารางสอน
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-sm border-slate-200">
+          <CardHeader className="bg-slate-50/50 border-b border-slate-100">
+            <CardTitle className="flex items-center gap-2 text-primary">
+              <BookOpen className="w-5 h-5 text-destructive" />
+              งานและการบ้าน
+            </CardTitle>
+            <CardDescription>
+              อย่าลืมทำงานเหล่านี้ให้เสร็จนะ
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-slate-100 rounded-xl bg-slate-50">
+              <BookOpen className="w-12 h-12 text-slate-300 mb-4" />
+              <p className="text-slate-600 font-medium mb-2">ติดตามและจัดการการบ้านของคุณ</p>
+              <Link href="/homework" className="text-sm text-primary hover:text-secondary font-semibold underline underline-offset-4 transition-colors">
+                ไปที่หน้าการบ้าน
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+================================================================
+FILE: artifacts/m15-class/src/pages/schedule.tsx
+================================================================
+
+import { useState } from "react";
+import { useGetSchedule, useCreateScheduleEntry, useUpdateScheduleEntry, useDeleteScheduleEntry, getGetScheduleQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Plus, Edit2, Trash2, Clock, MapPin, User, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
+const maxPeriods = 8;
+
+const scheduleSchema = z.object({
+  day: z.string().min(1, "กรุณาเลือกวัน"),
+  period: z.coerce.number().min(1).max(8),
+  subject: z.string().min(1, "กรุณาระบุวิชา"),
+  teacher: z.string().min(1, "กรุณาระบุครูผู้สอน"),
+  startTime: z.string().min(1, "กรุณาระบุเวลาเริ่ม"),
+  endTime: z.string().min(1, "กรุณาระบุเวลาจบ"),
+  room: z.string().optional()
+});
+
+type ScheduleFormValues = z.infer<typeof scheduleSchema>;
+
+export default function Schedule() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const { data: scheduleData, isLoading } = useGetSchedule({
+    query: { queryKey: getGetScheduleQueryKey() }
+  });
+
+  const createMutation = useCreateScheduleEntry();
+  const updateMutation = useUpdateScheduleEntry();
+  const deleteMutation = useDeleteScheduleEntry();
+
+  const form = useForm<ScheduleFormValues>({
+    resolver: zodResolver(scheduleSchema),
+    defaultValues: {
+      day: "จันทร์",
+      period: 1,
+      subject: "",
+      teacher: "",
+      startTime: "08:30",
+      endTime: "09:20",
+      room: ""
+    }
+  });
+
+  const onSubmit = (values: ScheduleFormValues) => {
+    if (editingId) {
+      updateMutation.mutate({ id: editingId, data: values }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetScheduleQueryKey() });
+          toast({ title: "อัปเดตสำเร็จ", description: "แก้ไขตารางสอนเรียบร้อยแล้ว" });
+          handleCloseDialog();
+        }
+      });
+    } else {
+      createMutation.mutate({ data: values }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetScheduleQueryKey() });
+          toast({ title: "เพิ่มสำเร็จ", description: "เพิ่มตารางสอนเรียบร้อยแล้ว" });
+          handleCloseDialog();
+        }
+      });
+    }
+  };
+
+  const handleEdit = (entry: any) => {
+    form.reset({
+      day: entry.day,
+      period: entry.period,
+      subject: entry.subject,
+      teacher: entry.teacher,
+      startTime: entry.startTime,
+      endTime: entry.endTime,
+      room: entry.room || ""
+    });
+    setEditingId(entry.id);
+    setIsAddOpen(true);
+  };
+
+  const handleDelete = (id: number) => {
+    if (window.confirm("คุณแน่ใจหรือไม่ที่จะลบวิชานี้?")) {
+      deleteMutation.mutate({ id }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetScheduleQueryKey() });
+          toast({ title: "ลบสำเร็จ", description: "ลบวิชาเรียบร้อยแล้ว" });
+        }
+      });
+    }
+  };
+
+  const handleCloseDialog = () => {
+    setIsAddOpen(false);
+    setEditingId(null);
+    form.reset();
+  };
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-[60vh]"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+
+  const entriesByDay = days.reduce((acc, day) => {
+    acc[day] = scheduleData?.filter(e => e.day === day) || [];
+    return acc;
+  }, {} as Record<string, any[]>);
+
+  return (
+    <div className="space-y-6 max-w-7xl mx-auto">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-primary">ตารางสอน</h1>
+          <p className="text-muted-foreground mt-1">ตารางเรียนประจำสัปดาห์ ม.1/5</p>
+        </div>
+        
+        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-secondary text-primary hover:bg-secondary/90 hover:text-primary font-semibold shadow-sm" onClick={() => { setEditingId(null); form.reset(); }}>
+              <Plus className="w-4 h-4 mr-2" />
+              เพิ่มวิชาเรียน
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="text-xl text-primary">{editingId ? "แก้ไขวิชาเรียน" : "เพิ่มวิชาเรียน"}</DialogTitle>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="day" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>วัน</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger><SelectValue placeholder="เลือกวัน" /></SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {days.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="period" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>คาบเรียนที่ (1-8)</FormLabel>
+                      <FormControl><Input type="number" min={1} max={8} {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                </div>
+                
+                <FormField control={form.control} name="subject" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>วิชา</FormLabel>
+                    <FormControl><Input placeholder="เช่น คณิตศาสตร์" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <FormField control={form.control} name="teacher" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ครูผู้สอน</FormLabel>
+                    <FormControl><Input placeholder="ชื่อครูผู้สอน" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="startTime" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>เวลาเริ่ม (HH:MM)</FormLabel>
+                      <FormControl><Input type="time" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="endTime" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>เวลาจบ (HH:MM)</FormLabel>
+                      <FormControl><Input type="time" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                </div>
+
+                <FormField control={form.control} name="room" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>ห้องเรียน (ถ้ามี)</FormLabel>
+                    <FormControl><Input placeholder="เช่น 432" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <DialogFooter className="pt-4">
+                  <Button type="button" variant="outline" onClick={handleCloseDialog}>ยกเลิก</Button>
+                  <Button type="submit" className="bg-primary text-white hover:bg-primary/90" disabled={createMutation.isPending || updateMutation.isPending}>
+                    {createMutation.isPending || updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    บันทึก
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="overflow-x-auto pb-4">
+        <div className="min-w-[800px] border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+          <div className="grid grid-cols-9 bg-slate-50 border-b border-slate-200 text-center text-sm font-semibold text-slate-600">
+            <div className="p-4 border-r border-slate-200 flex items-center justify-center bg-slate-100 text-primary">วัน / คาบ</div>
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="p-4 border-r border-slate-200 last:border-0">
+                คาบ {i + 1}
+              </div>
+            ))}
+          </div>
+
+          {days.map((day, dayIdx) => (
+            <div key={day} className="grid grid-cols-9 border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-colors">
+              <div className="p-4 border-r border-slate-200 flex items-center justify-center font-bold text-primary bg-slate-50/30">
+                {day}
+              </div>
+              
+              {Array.from({ length: 8 }).map((_, periodIdx) => {
+                const entry = entriesByDay[day].find(e => e.period === periodIdx + 1);
+                
+                return (
+                  <div key={periodIdx} className="p-2 border-r border-slate-100 last:border-0 relative group">
+                    {entry ? (
+                      <div className="bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg p-3 h-full flex flex-col justify-between transition-colors shadow-sm relative">
+                        <div>
+                          <div className="font-bold text-primary text-sm line-clamp-2 leading-tight mb-1">{entry.subject}</div>
+                          <div className="flex items-center text-[10px] text-slate-500 mb-1">
+                            <Clock className="w-3 h-3 mr-1 shrink-0" />
+                            {entry.startTime}-{entry.endTime}
+                          </div>
+                          {entry.room && (
+                            <div className="flex items-center text-[10px] text-slate-500 mb-1">
+                              <MapPin className="w-3 h-3 mr-1 shrink-0 text-secondary" />
+                              ห้อง {entry.room}
+                            </div>
+                          )}
+                          <div className="flex items-center text-[10px] text-slate-600 font-medium">
+                            <User className="w-3 h-3 mr-1 shrink-0 text-slate-400" />
+                            <span className="truncate">{entry.teacher}</span>
+                          </div>
+                        </div>
+                        
+                        <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 flex gap-1 transition-opacity bg-white/80 backdrop-blur-sm rounded p-0.5 shadow-sm border border-slate-200">
+                          <button onClick={() => handleEdit(entry)} className="p-1 hover:bg-slate-200 rounded text-slate-600 transition-colors" title="แก้ไข">
+                            <Edit2 className="w-3 h-3" />
+                          </button>
+                          <button onClick={() => handleDelete(entry.id)} className="p-1 hover:bg-red-100 rounded text-red-600 transition-colors" title="ลบ">
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="h-full min-h-[100px] rounded-lg border border-dashed border-slate-200 bg-slate-50/30 flex items-center justify-center">
+                        <span className="text-xs text-slate-300">ว่าง</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+================================================================
+FILE: artifacts/m15-class/src/pages/activities.tsx
+================================================================
+
+import { useState } from "react";
+import { useGetActivities, useCreateActivity, useUpdateActivity, useDeleteActivity, getGetActivitiesQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Plus, Edit2, Trash2, Calendar as CalendarIcon, MapPin, Flag, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { format, parseISO } from "date-fns";
+
+const activitySchema = z.object({
+  title: z.string().min(1, "กรุณาระบุชื่อกิจกรรม"),
+  date: z.string().min(1, "กรุณาระบุวันที่"),
+  description: z.string().min(1, "กรุณาระบุรายละเอียด"),
+  location: z.string().optional()
+});
+
+type ActivityFormValues = z.infer<typeof activitySchema>;
+
+export default function Activities() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const { data: activities, isLoading } = useGetActivities({
+    query: { queryKey: getGetActivitiesQueryKey() }
+  });
+
+  const createMutation = useCreateActivity();
+  const updateMutation = useUpdateActivity();
+  const deleteMutation = useDeleteActivity();
+
+  const form = useForm<ActivityFormValues>({
+    resolver: zodResolver(activitySchema),
+    defaultValues: {
+      title: "",
+      date: new Date().toISOString().split("T")[0],
+      description: "",
+      location: ""
+    }
+  });
+
+  const onSubmit = (values: ActivityFormValues) => {
+    if (editingId) {
+      updateMutation.mutate({ id: editingId, data: values }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetActivitiesQueryKey() });
+          toast({ title: "อัปเดตสำเร็จ", description: "แก้ไขกิจกรรมเรียบร้อยแล้ว" });
+          handleCloseDialog();
+        }
+      });
+    } else {
+      createMutation.mutate({ data: values }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetActivitiesQueryKey() });
+          toast({ title: "เพิ่มสำเร็จ", description: "เพิ่มกิจกรรมเรียบร้อยแล้ว" });
+          handleCloseDialog();
+        }
+      });
+    }
+  };
+
+  const handleEdit = (activity: any) => {
+    form.reset({
+      title: activity.title,
+      date: activity.date,
+      description: activity.description,
+      location: activity.location || ""
+    });
+    setEditingId(activity.id);
+    setIsAddOpen(true);
+  };
+
+  const handleDelete = (id: number) => {
+    if (window.confirm("คุณแน่ใจหรือไม่ที่จะลบกิจกรรมนี้?")) {
+      deleteMutation.mutate({ id }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetActivitiesQueryKey() });
+          toast({ title: "ลบสำเร็จ", description: "ลบกิจกรรมเรียบร้อยแล้ว" });
+        }
+      });
+    }
+  };
+
+  const handleCloseDialog = () => {
+    setIsAddOpen(false);
+    setEditingId(null);
+    form.reset();
+  };
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-[60vh]"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+
+  // Sort by date upcoming first
+  const sortedActivities = [...(activities || [])].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  return (
+    <div className="space-y-6 max-w-7xl mx-auto">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-primary flex items-center gap-3">
+            <Flag className="w-8 h-8 text-secondary" />
+            กิจกรรมของห้องเรียน
+          </h1>
+          <p className="text-muted-foreground mt-1">ติดตามข่าวสารและกิจกรรมสำคัญของ ม.1/5</p>
+        </div>
+        
+        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-secondary text-primary hover:bg-secondary/90 hover:text-primary font-semibold shadow-sm" onClick={() => { setEditingId(null); form.reset(); }}>
+              <Plus className="w-4 h-4 mr-2" />
+              เพิ่มกิจกรรม
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="text-xl text-primary">{editingId ? "แก้ไขกิจกรรม" : "เพิ่มกิจกรรม"}</DialogTitle>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+                <FormField control={form.control} name="title" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>หัวข้อกิจกรรม</FormLabel>
+                    <FormControl><Input placeholder="เช่น กีฬาสี, ทัศนศึกษา" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <FormField control={form.control} name="date" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>วันที่จัดกิจกรรม</FormLabel>
+                    <FormControl><Input type="date" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <FormField control={form.control} name="location" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>สถานที่ (ถ้ามี)</FormLabel>
+                    <FormControl><Input placeholder="เช่น สนามหญ้า, ห้องประชุม" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <FormField control={form.control} name="description" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>รายละเอียด</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับกิจกรรม" className="min-h-[100px] resize-none" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <DialogFooter className="pt-4">
+                  <Button type="button" variant="outline" onClick={handleCloseDialog}>ยกเลิก</Button>
+                  <Button type="submit" className="bg-primary text-white hover:bg-primary/90" disabled={createMutation.isPending || updateMutation.isPending}>
+                    {createMutation.isPending || updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    บันทึก
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {sortedActivities.length === 0 ? (
+        <div className="flex flex-col items-center justify-center p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-white">
+          <Flag className="w-16 h-16 text-slate-200 mb-4" />
+          <h3 className="text-xl font-bold text-slate-700 mb-2">ยังไม่มีกิจกรรม</h3>
+          <p className="text-slate-500">ห้องเรียนของเรายังไม่มีกำหนดการกิจกรรมใดๆ ในตอนนี้</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {sortedActivities.map((activity, index) => {
+            const isPast = new Date(activity.date) < new Date(new Date().setHours(0,0,0,0));
+            return (
+              <Card key={activity.id} className={`overflow-hidden transition-all duration-300 hover:shadow-lg border-t-4 ${isPast ? 'border-t-slate-300 opacity-70' : 'border-t-secondary'} animate-in slide-in-from-bottom-4`} style={{ animationDelay: `${index * 100}ms` }}>
+                <CardHeader className="pb-3 bg-slate-50/50">
+                  <div className="flex justify-between items-start">
+                    <CardTitle className="text-lg font-bold text-primary leading-tight pr-4">
+                      {activity.title}
+                    </CardTitle>
+                    <div className="flex gap-1 shrink-0">
+                      <button onClick={() => handleEdit(activity)} className="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-100 rounded-md transition-colors" title="แก้ไข">
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => handleDelete(activity.id)} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors" title="ลบ">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-4 space-y-4">
+                  <div className="flex flex-col gap-2 text-sm">
+                    <div className="flex items-center text-slate-600">
+                      <CalendarIcon className="w-4 h-4 mr-2 text-primary shrink-0" />
+                      <span className={isPast ? "line-through" : "font-medium"}>
+                        {format(parseISO(activity.date), 'd MMMM yyyy')}
+                      </span>
+                    </div>
+                    {activity.location && (
+                      <div className="flex items-center text-slate-600">
+                        <MapPin className="w-4 h-4 mr-2 text-secondary shrink-0" />
+                        <span>{activity.location}</span>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="text-slate-600 text-sm bg-slate-50 p-3 rounded-lg border border-slate-100">
+                    {activity.description}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+================================================================
+FILE: artifacts/m15-class/src/pages/homework.tsx
+================================================================
+
+import { useState } from "react";
+import { useGetHomework, useCreateHomework, useUpdateHomework, useDeleteHomework, getGetHomeworkQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Plus, Edit2, Trash2, Calendar as CalendarIcon, BookOpen, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { format, parseISO, isAfter, isToday } from "date-fns";
+import { cn } from "@/lib/utils";
+
+const homeworkSchema = z.object({
+  subject: z.string().min(1, "กรุณาระบุวิชา"),
+  title: z.string().min(1, "กรุณาระบุหัวข้อการบ้าน"),
+  description: z.string().optional(),
+  dueDate: z.string().min(1, "กรุณาระบุกำหนดส่ง"),
+  isDone: z.boolean().default(false)
+});
+
+type HomeworkFormValues = z.infer<typeof homeworkSchema>;
+
+export default function Homework() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const { data: homeworkData, isLoading } = useGetHomework({
+    query: { queryKey: getGetHomeworkQueryKey() }
+  });
+
+  const createMutation = useCreateHomework();
+  const updateMutation = useUpdateHomework();
+  const deleteMutation = useDeleteHomework();
+
+  const form = useForm<HomeworkFormValues>({
+    resolver: zodResolver(homeworkSchema),
+    defaultValues: {
+      subject: "",
+      title: "",
+      description: "",
+      dueDate: new Date().toISOString().split("T")[0],
+      isDone: false
+    }
+  });
+
+  const onSubmit = (values: HomeworkFormValues) => {
+    if (editingId) {
+      updateMutation.mutate({ id: editingId, data: values }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetHomeworkQueryKey() });
+          toast({ title: "อัปเดตสำเร็จ", description: "แก้ไขการบ้านเรียบร้อยแล้ว" });
+          handleCloseDialog();
+        }
+      });
+    } else {
+      createMutation.mutate({ data: values }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetHomeworkQueryKey() });
+          toast({ title: "เพิ่มสำเร็จ", description: "เพิ่มการบ้านเรียบร้อยแล้ว" });
+          handleCloseDialog();
+        }
+      });
+    }
+  };
+
+  const handleEdit = (homework: any) => {
+    form.reset({
+      subject: homework.subject,
+      title: homework.title,
+      description: homework.description || "",
+      dueDate: homework.dueDate,
+      isDone: homework.isDone
+    });
+    setEditingId(homework.id);
+    setIsAddOpen(true);
+  };
+
+  const handleDelete = (id: number) => {
+    if (window.confirm("คุณแน่ใจหรือไม่ที่จะลบการบ้านนี้?")) {
+      deleteMutation.mutate({ id }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetHomeworkQueryKey() });
+          toast({ title: "ลบสำเร็จ", description: "ลบการบ้านเรียบร้อยแล้ว" });
+        }
+      });
+    }
+  };
+
+  const toggleStatus = (homework: any, checked: boolean) => {
+    updateMutation.mutate({ 
+      id: homework.id, 
+      data: { isDone: checked } 
+    }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetHomeworkQueryKey() });
+        toast({ 
+          title: checked ? "ทำเสร็จแล้ว!" : "ยกเลิกสถานะเสร็จสิ้น", 
+          description: checked ? "เก่งมาก! ทำการบ้านเสร็จไปอีกหนึ่งชิ้น" : "เปลี่ยนกลับเป็นยังไม่เสร็จ"
+        });
+      }
+    });
+  };
+
+  const handleCloseDialog = () => {
+    setIsAddOpen(false);
+    setEditingId(null);
+    form.reset();
+  };
+
+  if (isLoading) {
+    return <div className="flex items-center justify-center h-[60vh]"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
+  }
+
+  // Sort logic: pending first (sorted by date), then completed (sorted by date descending)
+  const sortedHomework = [...(homeworkData || [])].sort((a, b) => {
+    if (a.isDone !== b.isDone) return a.isDone ? 1 : -1;
+    const timeA = new Date(a.dueDate).getTime();
+    const timeB = new Date(b.dueDate).getTime();
+    return a.isDone ? timeB - timeA : timeA - timeB;
+  });
+
+  const pendingCount = sortedHomework.filter(h => !h.isDone).length;
+  const doneCount = sortedHomework.filter(h => h.isDone).length;
+
+  return (
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="bg-primary/10 p-3 rounded-xl text-primary">
+            <BookOpen className="w-8 h-8" />
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold text-primary">การบ้าน</h1>
+            <div className="flex items-center gap-4 mt-2 text-sm font-medium">
+              <span className="text-destructive flex items-center"><Clock className="w-4 h-4 mr-1" /> ค้างส่ง {pendingCount}</span>
+              <span className="text-green-600 flex items-center"><CheckCircle2 className="w-4 h-4 mr-1" /> เสร็จแล้ว {doneCount}</span>
+            </div>
+          </div>
+        </div>
+        
+        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-primary text-white hover:bg-primary/90 font-semibold shadow-sm w-full sm:w-auto h-12 px-6" onClick={() => { setEditingId(null); form.reset(); }}>
+              <Plus className="w-5 h-5 mr-2" />
+              สั่งการบ้านใหม่
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle className="text-xl text-primary">{editingId ? "แก้ไขการบ้าน" : "สั่งการบ้านใหม่"}</DialogTitle>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField control={form.control} name="subject" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>วิชา</FormLabel>
+                      <FormControl><Input placeholder="เช่น ภาษาไทย" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={form.control} name="dueDate" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>กำหนดส่ง</FormLabel>
+                      <FormControl><Input type="date" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                </div>
+
+                <FormField control={form.control} name="title" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>หัวข้อการบ้าน</FormLabel>
+                    <FormControl><Input placeholder="เช่น แบบฝึกหัดบทที่ 1" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <FormField control={form.control} name="description" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>รายละเอียด (ตัวเลือก)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="ทำหน้า 15-20" className="resize-none" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <DialogFooter className="pt-4">
+                  <Button type="button" variant="outline" onClick={handleCloseDialog}>ยกเลิก</Button>
+                  <Button type="submit" className="bg-primary text-white hover:bg-primary/90" disabled={createMutation.isPending || updateMutation.isPending}>
+                    {createMutation.isPending || updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    บันทึก
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {sortedHomework.length === 0 ? (
+        <div className="flex flex-col items-center justify-center p-16 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-white/50">
+          <div className="bg-green-100 p-4 rounded-full mb-4">
+            <CheckCircle2 className="w-12 h-12 text-green-600" />
+          </div>
+          <h3 className="text-xl font-bold text-slate-700 mb-2">เย้! ไม่มีค้างส่ง</h3>
+          <p className="text-slate-500">ตอนนี้นักเรียนไม่มีการบ้านค้างเลย พักผ่อนให้เต็มที่นะ!</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {sortedHomework.map((hw, index) => {
+            const dateObj = parseISO(hw.dueDate);
+            const isPastDue = !hw.isDone && isAfter(new Date(new Date().setHours(0,0,0,0)), dateObj);
+            const isDueToday = !hw.isDone && isToday(dateObj);
+            
+            return (
+              <Card 
+                key={hw.id} 
+                className={cn(
+                  "overflow-hidden transition-all duration-300 animate-in slide-in-from-right-8 border-l-4",
+                  hw.isDone ? "opacity-60 border-l-green-500 bg-slate-50/50" : 
+                  isPastDue ? "border-l-destructive shadow-md" : 
+                  isDueToday ? "border-l-secondary shadow-md" : "border-l-primary"
+                )}
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                <div className="flex flex-col sm:flex-row p-4 sm:p-5 gap-4 items-start sm:items-center">
+                  <div className="flex items-center self-start sm:self-center pt-1 sm:pt-0">
+                    <Checkbox 
+                      checked={hw.isDone} 
+                      onCheckedChange={(c) => toggleStatus(hw, c as boolean)}
+                      className={cn("w-6 h-6 rounded-full border-2", hw.isDone ? "data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500" : "")}
+                    />
+                  </div>
+                  
+                  <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={cn(
+                        "text-xs font-bold px-2.5 py-0.5 rounded-full",
+                        hw.isDone ? "bg-slate-200 text-slate-600" : "bg-primary/10 text-primary"
+                      )}>
+                        {hw.subject}
+                      </span>
+                      {isPastDue && <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-destructive/10 text-destructive">เลยกำหนด!</span>}
+                      {isDueToday && <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-secondary/20 text-yellow-700">ส่งวันนี้!</span>}
+                    </div>
+                    
+                    <h3 className={cn("text-lg font-bold truncate", hw.isDone ? "text-slate-500 line-through decoration-slate-300" : "text-slate-800")}>
+                      {hw.title}
+                    </h3>
+                    
+                    {hw.description && (
+                      <p className={cn("text-sm line-clamp-2", hw.isDone ? "text-slate-400" : "text-slate-600")}>
+                        {hw.description}
+                      </p>
+                    )}
+                  </div>
+                  
+                  <div className="flex items-center sm:flex-col sm:items-end justify-between w-full sm:w-auto gap-4 sm:gap-2 mt-2 sm:mt-0 border-t sm:border-t-0 border-slate-100 pt-3 sm:pt-0">
+                    <div className={cn(
+                      "flex items-center text-sm font-medium",
+                      hw.isDone ? "text-slate-400" : 
+                      isPastDue ? "text-destructive" : 
+                      isDueToday ? "text-yellow-600" : "text-slate-600"
+                    )}>
+                      <CalendarIcon className="w-4 h-4 mr-1.5" />
+                      {format(dateObj, 'd MMM yy')}
+                    </div>
+                    
+                    <div className="flex gap-1 shrink-0">
+                      <button onClick={() => handleEdit(hw)} className="p-2 text-slate-400 hover:text-primary hover:bg-slate-100 rounded-lg transition-colors" title="แก้ไข">
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => handleDelete(hw.id)} className="p-2 text-slate-400 hover:text-destructive hover:bg-red-50 rounded-lg transition-colors" title="ลบ">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+================================================================
+FILE: artifacts/api-server/src/app.ts
+================================================================
+
+import express, { type Express } from "express";
+import cors from "cors";
+import pinoHttp from "pino-http";
+import router from "./routes";
+import { logger } from "./lib/logger";
+
+const app: Express = express();
+
+app.use(
+  pinoHttp({
+    logger,
+    serializers: {
+      req(req) {
+        return {
+          id: req.id,
+          method: req.method,
+          url: req.url?.split("?")[0],
+        };
+      },
+      res(res) {
+        return {
+          statusCode: res.statusCode,
+        };
+      },
+    },
+  }),
+);
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use("/api", router);
+
+export default app;
+
+
+================================================================
+FILE: artifacts/api-server/src/routes/schedule.ts
+================================================================
+
+import { Router, type IRouter } from "express";
+import { eq } from "drizzle-orm";
+import { db, scheduleTable } from "@workspace/db";
+import {
+  GetScheduleResponse,
+  CreateScheduleEntryBody,
+  UpdateScheduleEntryParams,
+  UpdateScheduleEntryBody,
+  UpdateScheduleEntryResponse,
+  DeleteScheduleEntryParams,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+router.get("/schedule", async (_req, res): Promise<void> => {
+  const entries = await db.select().from(scheduleTable).orderBy(scheduleTable.period);
+  res.json(GetScheduleResponse.parse(entries.map(e => ({
+    ...e,
+    startTime: e.startTime,
+    endTime: e.endTime,
+    room: e.room ?? null,
+  }))));
+});
+
+router.post("/schedule", async (req, res): Promise<void> => {
+  const parsed = CreateScheduleEntryBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [entry] = await db.insert(scheduleTable).values({
+    day: parsed.data.day,
+    period: parsed.data.period,
+    subject: parsed.data.subject,
+    teacher: parsed.data.teacher,
+    startTime: parsed.data.startTime,
+    endTime: parsed.data.endTime,
+    room: parsed.data.room ?? null,
+  }).returning();
+  res.status(201).json(UpdateScheduleEntryResponse.parse({ ...entry, room: entry.room ?? null }));
+});
+
+router.patch("/schedule/:id", async (req, res): Promise<void> => {
+  const params = UpdateScheduleEntryParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = UpdateScheduleEntryBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const updateData: Record<string, unknown> = {};
+  if (parsed.data.day !== undefined) updateData.day = parsed.data.day;
+  if (parsed.data.period !== undefined) updateData.period = parsed.data.period;
+  if (parsed.data.subject !== undefined) updateData.subject = parsed.data.subject;
+  if (parsed.data.teacher !== undefined) updateData.teacher = parsed.data.teacher;
+  if (parsed.data.startTime !== undefined) updateData.startTime = parsed.data.startTime;
+  if (parsed.data.endTime !== undefined) updateData.endTime = parsed.data.endTime;
+  if (parsed.data.room !== undefined) updateData.room = parsed.data.room;
+
+  const [entry] = await db.update(scheduleTable).set(updateData).where(eq(scheduleTable.id, params.data.id)).returning();
+  if (!entry) {
+    res.status(404).json({ error: "Schedule entry not found" });
+    return;
+  }
+  res.json(UpdateScheduleEntryResponse.parse({ ...entry, room: entry.room ?? null }));
+});
+
+router.delete("/schedule/:id", async (req, res): Promise<void> => {
+  const params = DeleteScheduleEntryParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [entry] = await db.delete(scheduleTable).where(eq(scheduleTable.id, params.data.id)).returning();
+  if (!entry) {
+    res.status(404).json({ error: "Schedule entry not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
+
+export default router;
+
+
+================================================================
+FILE: artifacts/api-server/src/routes/activities.ts
+================================================================
+
+import { Router, type IRouter } from "express";
+import { eq } from "drizzle-orm";
+import { db, activitiesTable } from "@workspace/db";
+import {
+  GetActivitiesResponse,
+  CreateActivityBody,
+  UpdateActivityParams,
+  UpdateActivityBody,
+  UpdateActivityResponse,
+  DeleteActivityParams,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+router.get("/activities", async (_req, res): Promise<void> => {
+  const activities = await db.select().from(activitiesTable).orderBy(activitiesTable.date);
+  res.json(GetActivitiesResponse.parse(activities.map(a => ({
+    ...a,
+    location: a.location ?? null,
+    createdAt: a.createdAt.toISOString(),
+  }))));
+});
+
+router.post("/activities", async (req, res): Promise<void> => {
+  const parsed = CreateActivityBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [activity] = await db.insert(activitiesTable).values({
+    title: parsed.data.title,
+    date: parsed.data.date,
+    description: parsed.data.description,
+    location: parsed.data.location ?? null,
+  }).returning();
+  res.status(201).json(UpdateActivityResponse.parse({ ...activity, location: activity.location ?? null, createdAt: activity.createdAt.toISOString() }));
+});
+
+router.patch("/activities/:id", async (req, res): Promise<void> => {
+  const params = UpdateActivityParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = UpdateActivityBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const updateData: Record<string, unknown> = {};
+  if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
+  if (parsed.data.date !== undefined) updateData.date = parsed.data.date;
+  if (parsed.data.description !== undefined) updateData.description = parsed.data.description;
+  if (parsed.data.location !== undefined) updateData.location = parsed.data.location;
+
+  const [activity] = await db.update(activitiesTable).set(updateData).where(eq(activitiesTable.id, params.data.id)).returning();
+  if (!activity) {
+    res.status(404).json({ error: "Activity not found" });
+    return;
+  }
+  res.json(UpdateActivityResponse.parse({ ...activity, location: activity.location ?? null, createdAt: activity.createdAt.toISOString() }));
+});
+
+router.delete("/activities/:id", async (req, res): Promise<void> => {
+  const params = DeleteActivityParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [activity] = await db.delete(activitiesTable).where(eq(activitiesTable.id, params.data.id)).returning();
+  if (!activity) {
+    res.status(404).json({ error: "Activity not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
+
+export default router;
+
+
+================================================================
+FILE: artifacts/api-server/src/routes/homework.ts
+================================================================
+
+import { Router, type IRouter } from "express";
+import { eq, and, gte, count } from "drizzle-orm";
+import { db, homeworkTable, activitiesTable, scheduleTable } from "@workspace/db";
+import {
+  GetHomeworkResponse,
+  CreateHomeworkBody,
+  UpdateHomeworkParams,
+  UpdateHomeworkBody,
+  UpdateHomeworkResponse,
+  DeleteHomeworkParams,
+  GetSummaryResponse,
+} from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+router.get("/homework", async (_req, res): Promise<void> => {
+  const items = await db.select().from(homeworkTable).orderBy(homeworkTable.dueDate);
+  res.json(GetHomeworkResponse.parse(items.map(h => ({
+    ...h,
+    description: h.description ?? null,
+    createdAt: h.createdAt.toISOString(),
+  }))));
+});
+
+router.post("/homework", async (req, res): Promise<void> => {
+  const parsed = CreateHomeworkBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const [item] = await db.insert(homeworkTable).values({
+    subject: parsed.data.subject,
+    title: parsed.data.title,
+    description: parsed.data.description ?? null,
+    dueDate: parsed.data.dueDate,
+    isDone: false,
+  }).returning();
+  res.status(201).json(UpdateHomeworkResponse.parse({ ...item, description: item.description ?? null, createdAt: item.createdAt.toISOString() }));
+});
+
+router.patch("/homework/:id", async (req, res): Promise<void> => {
+  const params = UpdateHomeworkParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const parsed = UpdateHomeworkBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const updateData: Record<string, unknown> = {};
+  if (parsed.data.subject !== undefined) updateData.subject = parsed.data.subject;
+  if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
+  if (parsed.data.description !== undefined) updateData.description = parsed.data.description;
+  if (parsed.data.dueDate !== undefined) updateData.dueDate = parsed.data.dueDate;
+  if (parsed.data.isDone !== undefined) updateData.isDone = parsed.data.isDone;
+
+  const [item] = await db.update(homeworkTable).set(updateData).where(eq(homeworkTable.id, params.data.id)).returning();
+  if (!item) {
+    res.status(404).json({ error: "Homework not found" });
+    return;
+  }
+  res.json(UpdateHomeworkResponse.parse({ ...item, description: item.description ?? null, createdAt: item.createdAt.toISOString() }));
+});
+
+router.delete("/homework/:id", async (req, res): Promise<void> => {
+  const params = DeleteHomeworkParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [item] = await db.delete(homeworkTable).where(eq(homeworkTable.id, params.data.id)).returning();
+  if (!item) {
+    res.status(404).json({ error: "Homework not found" });
+    return;
+  }
+  res.sendStatus(204);
+});
+
+router.get("/summary", async (_req, res): Promise<void> => {
+  const today = new Date().toISOString().split("T")[0];
+  const dayNames = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+  const todayDayName = dayNames[new Date().getDay()];
+
+  const allHomework = await db.select().from(homeworkTable);
+  const pendingHomework = allHomework.filter(h => !h.isDone).length;
+  const doneHomework = allHomework.filter(h => h.isDone).length;
+  const totalHomework = allHomework.length;
+
+  const upcomingActivitiesRows = await db.select().from(activitiesTable).where(gte(activitiesTable.date, today));
+  const upcomingActivities = upcomingActivitiesRows.length;
+
+  const todaySchedule = await db.select().from(scheduleTable).where(eq(scheduleTable.day, todayDayName));
+  const todaySubjects = todaySchedule.length;
+
+  res.json(GetSummaryResponse.parse({
+    pendingHomework,
+    upcomingActivities,
+    todaySubjects,
+    totalHomework,
+    doneHomework,
+  }));
+});
+
+export default router;
+
+
+================================================================
+FILE: lib/db/src/schema/schedule.ts
+================================================================
+
+import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const scheduleTable = pgTable("schedule", {
+  id: serial("id").primaryKey(),
+  day: text("day").notNull(),
+  period: integer("period").notNull(),
+  subject: text("subject").notNull(),
+  teacher: text("teacher").notNull(),
+  startTime: text("start_time").notNull(),
+  endTime: text("end_time").notNull(),
+  room: text("room"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertScheduleSchema = createInsertSchema(scheduleTable).omit({ id: true, createdAt: true });
+export type InsertSchedule = z.infer<typeof insertScheduleSchema>;
+export type Schedule = typeof scheduleTable.$inferSelect;
+
+
+================================================================
+FILE: lib/db/src/schema/activities.ts
+================================================================
+
+import { pgTable, text, serial, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const activitiesTable = pgTable("activities", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  date: text("date").notNull(),
+  description: text("description").notNull(),
+  location: text("location"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertActivitySchema = createInsertSchema(activitiesTable).omit({ id: true, createdAt: true });
+export type InsertActivity = z.infer<typeof insertActivitySchema>;
+export type Activity = typeof activitiesTable.$inferSelect;
+
+
+================================================================
+FILE: lib/db/src/schema/homework.ts
+================================================================
+
+import { pgTable, text, serial, boolean, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const homeworkTable = pgTable("homework", {
+  id: serial("id").primaryKey(),
+  subject: text("subject").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  dueDate: text("due_date").notNull(),
+  isDone: boolean("is_done").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertHomeworkSchema = createInsertSchema(homeworkTable).omit({ id: true, createdAt: true });
+export type InsertHomework = z.infer<typeof insertHomeworkSchema>;
+export type Homework = typeof homeworkTable.$inferSelect;
+
+
+================================================================
+FILE: lib/api-spec/openapi.yaml
+================================================================
+
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: API specification for M.1/5 Class Website
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: schedule
+    description: Class schedule operations
+  - name: activities
+    description: Class activity operations
+  - name: homework
+    description: Homework operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /schedule:
+    get:
+      operationId: getSchedule
+      tags: [schedule]
+      summary: Get weekly class schedule
+      description: Returns the full weekly timetable for M.1/5
+      responses:
+        "200":
+          description: Weekly schedule
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleEntry"
+    post:
+      operationId: createScheduleEntry
+      tags: [schedule]
+      summary: Create a schedule entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleEntry"
+
+  /schedule/{id}:
+    patch:
+      operationId: updateScheduleEntry
+      tags: [schedule]
+      summary: Update a schedule entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleEntry"
+    delete:
+      operationId: deleteScheduleEntry
+      tags: [schedule]
+      summary: Delete a schedule entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /activities:
+    get:
+      operationId: getActivities
+      tags: [activities]
+      summary: Get all class activities
+      responses:
+        "200":
+          description: List of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+    post:
+      operationId: createActivity
+      tags: [activities]
+      summary: Create a new activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Activity"
+
+  /activities/{id}:
+    patch:
+      operationId: updateActivity
+      tags: [activities]
+      summary: Update an activity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Activity"
+    delete:
+      operationId: deleteActivity
+      tags: [activities]
+      summary: Delete an activity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /homework:
+    get:
+      operationId: getHomework
+      tags: [homework]
+      summary: Get all homework
+      responses:
+        "200":
+          description: List of homework
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Homework"
+    post:
+      operationId: createHomework
+      tags: [homework]
+      summary: Create a new homework entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeworkInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Homework"
+
+  /homework/{id}:
+    patch:
+      operationId: updateHomework
+      tags: [homework]
+      summary: Update a homework entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HomeworkUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Homework"
+    delete:
+      operationId: deleteHomework
+      tags: [homework]
+      summary: Delete a homework entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /summary:
+    get:
+      operationId: getSummary
+      tags: [homework]
+      summary: Get dashboard summary
+      description: Returns counts of pending homework, upcoming activities, and today's schedule
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ScheduleEntry:
+      type: object
+      required: [id, day, period, subject, teacher, startTime, endTime]
+      properties:
+        id:
+          type: integer
+        day:
+          type: string
+          description: Day of week in Thai (จันทร์, อังคาร, พุธ, พฤหัสบดี, ศุกร์)
+        period:
+          type: integer
+          description: Period number (1-8)
+        subject:
+          type: string
+        teacher:
+          type: string
+        startTime:
+          type: string
+          description: e.g. "08:00"
+        endTime:
+          type: string
+          description: e.g. "09:00"
+        room:
+          type: ["string", "null"]
+
+    ScheduleInput:
+      type: object
+      required: [day, period, subject, teacher, startTime, endTime]
+      properties:
+        day:
+          type: string
+        period:
+          type: integer
+        subject:
+          type: string
+        teacher:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        room:
+          type: string
+
+    ScheduleUpdate:
+      type: object
+      properties:
+        day:
+          type: string
+        period:
+          type: integer
+        subject:
+          type: string
+        teacher:
+          type: string
+        startTime:
+          type: string
+        endTime:
+          type: string
+        room:
+          type: string
+
+    Activity:
+      type: object
+      required: [id, title, date, description]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        date:
+          type: string
+          description: ISO date string (YYYY-MM-DD)
+        description:
+          type: string
+        location:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ActivityInput:
+      type: object
+      required: [title, date, description]
+      properties:
+        title:
+          type: string
+        date:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+
+    ActivityUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        date:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+
+    Homework:
+      type: object
+      required: [id, subject, title, dueDate, isDone]
+      properties:
+        id:
+          type: integer
+        subject:
+          type: string
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        dueDate:
+          type: string
+          description: ISO date string (YYYY-MM-DD)
+        isDone:
+          type: boolean
+        createdAt:
+          type: string
+
+    HomeworkInput:
+      type: object
+      required: [subject, title, dueDate]
+      properties:
+        subject:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+
+    HomeworkUpdate:
+      type: object
+      properties:
+        subject:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        dueDate:
+          type: string
+        isDone:
+          type: boolean
+
+    Summary:
+      type: object
+      required: [pendingHomework, upcomingActivities, todaySubjects, totalHomework, doneHomework]
+      properties:
+        pendingHomework:
+          type: integer
+        upcomingActivities:
+          type: integer
+        todaySubjects:
+          type: integer
+        totalHomework:
+          type: integer
+        doneHomework:
+          type: integer
